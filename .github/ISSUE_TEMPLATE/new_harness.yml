@@ -1,0 +1,21 @@
+name: Support another agent
+description: Ask for a new harness (Windsurf, Aider, Gemini CLI and so on)
+labels: [harness]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Agent or harness
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where it keeps its logs
+      description: The folder or file and its format, if you know. Please don't paste real log contents.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Help
+      options:
+        - label: I can help write or test the adapter

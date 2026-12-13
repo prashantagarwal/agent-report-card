@@ -1,0 +1,10 @@
+{
+  "name": "agent-report-card",
+  "description": "Grade your coding agents from your own local logs and get a shareable report card.",
+  "version": "0.1.0",
+  "author": { "name": "prashantagarwal" },
+  "homepage": "https://github.com/prashantagarwal/agent-report-card",
+  "repository": "https://github.com/prashantagarwal/agent-report-card",
+  "license": "MIT",
+  "keywords": ["report-card", "stats", "wrapped"]
+}

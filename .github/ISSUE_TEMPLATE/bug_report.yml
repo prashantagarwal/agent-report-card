@@ -1,0 +1,38 @@
+name: Bug report
+description: Something looks wrong or crashed
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please don't paste prompts, file paths or log contents. A grade table or an error message is enough.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran and what you saw.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+  - type: input
+    id: version
+    attributes:
+      label: agent-report-card version
+      placeholder: "output of npx agent-report-card --version"
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node version and OS
+      placeholder: "Node 22.12, macOS 15"
+    validations:
+      required: true
+  - type: dropdown
+    id: harness
+    attributes:
+      label: Which agents
+      multiple: true
+      options: [Claude Code, Codex, Cursor, Other]

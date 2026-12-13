@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Agent report card 2026</title>
+<meta name="claude:search" content="A report card that grades coding agents such as Claude Code, Codex and Cursor on the user's own session logs. It shows a shareable grade card, each agent's grades and nickname, tips to raise each grade, and yearly stats like busiest hour and tokens used. Bold poster style with white panels on a bright background.">
+<style>
+:root{color-scheme:dark;--bg:#2B4BFF;--on:#FFFFFF;--card:#FFFFFF;--ink:#111;--sh:#0B0F2E;--acc:#FFE14D}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.55 Inter,'SF Pro Text',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:28px 18px 64px}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0;letter-spacing:-.02em}
+header p{margin:0;opacity:.85}
+h2{font-size:clamp(24px,3.4vw,34px);line-height:1.1;margin:48px 0 6px;letter-spacing:-.01em}
+.lead{margin:0 0 18px;opacity:.85;max-width:68ch}
+.panel{background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--sh);padding:18px 20px}
+#card svg{width:100%;height:auto;display:block;border-radius:14px;border:3px solid var(--ink);box-shadow:8px 8px 0 var(--sh)}
+.share{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;margin-top:22px;align-items:start}
+textarea{width:100%;min-height:96px;border:3px solid var(--ink);border-radius:12px;padding:12px;font:15px/1.5 inherit;background:var(--card);color:var(--ink);resize:vertical}
+.btns{display:flex;flex-direction:column;gap:10px}
+button{font:700 16px/1 inherit;min-height:46px;padding:0 18px;border-radius:12px;border:3px solid var(--ink);cursor:pointer;background:var(--acc);color:#111;box-shadow:4px 4px 0 var(--sh)}
+button.alt{background:var(--card)}button:focus-visible{outline:3px solid var(--on);outline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+.agent h3,.tip h3{margin:0;font-size:22px;line-height:1.2}
+.agent-top{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.sub{margin:2px 0 0;color:#555;font-size:14px}
+.nick{background:#111;color:#fff;font-weight:800;font-size:13px;padding:6px 10px;border-radius:8px;transform:rotate(-3deg);white-space:nowrap}
+.agent-mid{display:flex;gap:16px;align-items:center;margin:8px 0}
+.big{font-size:96px;font-weight:900;line-height:1;letter-spacing:-.05em;-webkit-text-stroke:3px #111;paint-order:stroke fill}
+blockquote{margin:0;font-style:italic;font-weight:600;font-size:17px}
+.g-A{color:#B8F03C;background:#B8F03C}.g-B{color:#7CC8FF;background:#7CC8FF}.g-C{color:#FFC93C;background:#FFC93C}.g-D{color:#FF7A50;background:#FF7A50}.g-F{color:#FF5C5C;background:#FF5C5C}.g-Inc{color:#C9C1FF;background:#C9C1FF}
+.big{background:none}
+.tip .lab{margin:0 0 6px;font-size:14px;color:#555;font-weight:600}
+.tip p{margin:8px 0 0}.tip.first{border-color:#111;background:#FFF7D6}
+.pill{display:inline-block;color:#111;border:2px solid #111;border-radius:999px;padding:0 9px;font-size:13px;line-height:20px}
+pre{margin:10px 0 0;background:#111;color:#fff;border-radius:10px;padding:10px 12px;overflow-x:auto}
+.subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:22px}
+.subject h4{margin:0 0 10px;font-size:18px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.6em;gap:8px 10px;align-items:center;margin:6px 0;font-size:14px}
+.bar .val{grid-column:2/4;margin-top:-4px;color:#555;font-size:13px}
+.track{height:14px;border:2px solid #111;border-radius:999px;overflow:hidden;background:#f1f1f1}
+.track i{display:block;height:100%;border-right:2px solid #111;background:#111}
+.track i.g-A,.track i.g-B,.track i.g-C,.track i.g-D,.track i.g-F{color:transparent}
+.bar b{text-align:right}
+.hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;height:170px;align-items:end;padding-bottom:20px}
+.hr{position:relative;height:100%;display:flex;align-items:flex-end}
+.hr i{display:block;width:100%;background:#111;border-radius:4px 4px 0 0}
+.hr.peak i{background:var(--acc);outline:2px solid #111}
+.hr span{position:absolute;bottom:-20px;left:0;font-size:12px;color:#555}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:18px;margin-bottom:22px}
+.fact b{display:block;font-size:clamp(32px,5vw,46px);line-height:1;font-weight:900;letter-spacing:-.02em}
+.fact span{opacity:.85}
+.small{font-size:14px;opacity:.85;max-width:75ch}
+details{margin-top:12px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+@media(max-width:600px){.share{grid-template-columns:1fr}.btns{flex-direction:row;flex-wrap:wrap}.big{font-size:72px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<header><h1>Alex’s agent report card</h1><p>2026 · graded on this computer from your own logs</p></header>
+<p class="small" style="margin:-6px 0 16px">Sample made from made-up logs, so the numbers are not real. Run <code>npx agent-report-card</code> to see yours.</p>
+<div id="card"><svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+<rect width="1200" height="675" fill="#2B4BFF"/>
+<defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#FFFFFF" opacity="0.14"/></pattern></defs><rect width="1200" height="675" fill="url(#dots)"/>
+<rect x="56" y="48" width="271.2" height="40" rx="20" fill="#FFE14D"/>
+<text x="76" y="75" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="800" letter-spacing="2.5" fill="#111111">REPORT CARD · 2026</text>
+<text x="1144" y="75" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="18" font-weight="700" fill="#FFFFFF">npx agent-report-card</text>
+<text x="56" y="146" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="52" font-weight="900" letter-spacing="-1.5" fill="#FFFFFF">Alex’s coding agents</text>
+<rect x="63" y="187" width="156" height="330" rx="18" fill="#0B0F2E"/><rect x="56" y="180" width="156" height="330" rx="18" fill="#FFFFFF" stroke="#111111" stroke-width="3"/>
+<rect x="59" y="183" width="150" height="10" rx="5" fill="#B8F03C"/>
+<text x="134" y="228" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="800" fill="#111111">Claude Code</text>
+<text x="134" y="254" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#333">Opus 4.5</text>
+<text x="134" y="420" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="160" font-weight="900" letter-spacing="-5" fill="#111111">A</text>
+<text x="134" y="450" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="900" letter-spacing="0.5" fill="#111111">STAR PUPIL</text>
+<text x="134" y="496" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111" opacity="0.7">1,494 tasks</text>
+<rect x="235" y="187" width="156" height="330" rx="18" fill="#0B0F2E"/><rect x="228" y="180" width="156" height="330" rx="18" fill="#FFFFFF" stroke="#111111" stroke-width="3"/>
+<rect x="231" y="183" width="150" height="10" rx="5" fill="#FFC93C"/>
+<text x="306" y="228" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="800" fill="#111111">Codex</text>
+<text x="306" y="254" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#333">GPT-5.1 Codex</text>
+<text x="306" y="420" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="160" font-weight="900" letter-spacing="-5" fill="#111111">C</text>
+<text x="306" y="450" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="900" letter-spacing="0.5" fill="#111111">FAST HANDS,</text>
+<text x="306" y="468" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="900" letter-spacing="0.5" fill="#111111">SHAKY AIM</text>
+<text x="306" y="496" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111" opacity="0.7">630 tasks</text>
+<rect x="407" y="187" width="156" height="330" rx="18" fill="#0B0F2E"/><rect x="400" y="180" width="156" height="330" rx="18" fill="#FFFFFF" stroke="#111111" stroke-width="3"/>
+<rect x="403" y="183" width="150" height="10" rx="5" fill="#7CC8FF"/>
+<text x="478" y="228" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="800" fill="#111111">Cursor</text>
+<text x="478" y="254" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#333">composer-1</text>
+<text x="478" y="420" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="160" font-weight="900" letter-spacing="-5" fill="#111111">B</text>
+<text x="478" y="450" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="900" letter-spacing="0.5" fill="#111111">WAITS FOR</text>
+<text x="478" y="468" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="900" letter-spacing="0.5" fill="#111111">ORDERS</text>
+<text x="478" y="496" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111" opacity="0.7">423 tasks</text>
+<rect x="607" y="187" width="544" height="330" rx="18" fill="#0B0F2E"/><rect x="600" y="180" width="544" height="330" rx="18" fill="#FFFFFF" stroke="#111111" stroke-width="3"/>
+<text x="950" y="212" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#111111">Claude</text>
+<text x="1020" y="212" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#111111">Codex</text>
+<text x="1090" y="212" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#111111">Cursor</text>
+<text x="626" y="258" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#111111">Right first time</text>
+<rect x="920" y="232" width="60" height="36" rx="18" fill="#111111"/>
+<text x="950" y="258" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="900" fill="#B8F03C">A</text>
+<rect x="990" y="232" width="60" height="36" rx="18" fill="#111111"/>
+<text x="1020" y="258" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="900" fill="#7CC8FF">B-</text>
+<rect x="1060" y="232" width="60" height="36" rx="18" fill="#111111"/>
+<text x="1090" y="258" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="900" fill="#7CC8FF">B+</text>
+<line x1="624" y1="272" x2="1120" y2="272" stroke="#111111" stroke-opacity="0.15" stroke-width="1.5"/>
+<text x="626" y="302" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#111111">Takes feedback</text>
+<rect x="920" y="276" width="60" height="36" rx="18" fill="#111111"/>
+<text x="950" y="302" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="900" fill="#B8F03C">A</text>
+<rect x="990" y="276" width="60" height="36" rx="18" fill="#111111"/>
+<text x="1020" y="302" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="900" fill="#FFC93C">C+</text>
+<rect x="1060" y="276" width="60" height="36" rx="18" fill="#111111"/>
+<text x="1090" y="302" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="900" fill="#7CC8FF">B-</text>
+<line x1="624" y1="316" x2="1120" y2="316" stroke="#111111" stroke-opacity="0.15" stroke-width="1.5"/>
+<text x="626" y="346" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#111111">Tool calls work</text>
+<rect x="920" y="320" width="60" height="36" rx="18" fill="#111111"/>
+<text x="950" y="346" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="900" fill="#7CC8FF">B+</text>
+<rect x="990" y="320" width="60" height="36" rx="18" fill="#111111"/>
+<text x="1020" y="346" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="900" fill="#FF7A50">D</text>
+<rect x="1060" y="320" width="60" height="36" rx="18" fill="#111111"/>
+<text x="1090" y="346" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="900" fill="#B8F03C">A-</text>
+<line x1="624" y1="360" x2="1120" y2="360" stroke="#111111" stroke-opacity="0.15" stroke-width="1.5"/>
+<text x="626" y="390" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#111111">Rarely stopped</text>
+<rect x="920" y="364" width="60" height="36" rx="18" fill="#111111"/>
+<text x="950" y="390" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="900" fill="#B8F03C">A</text>
+<rect x="990" y="364" width="60" height="36" rx="18" fill="#111111"/>
+<text x="1020" y="390" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="900" fill="#7CC8FF">B</text>
+<text x="1090" y="390" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#999">–</text>
+<line x1="624" y1="404" x2="1120" y2="404" stroke="#111111" stroke-opacity="0.15" stroke-width="1.5"/>
+<text x="626" y="434" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#111111">Rarely told no</text>
+<rect x="920" y="408" width="60" height="36" rx="18" fill="#111111"/>
+<text x="950" y="434" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="900" fill="#B8F03C">A</text>
+<text x="1020" y="434" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#999">–</text>
+<rect x="1060" y="408" width="60" height="36" rx="18" fill="#111111"/>
+<text x="1090" y="434" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="900" fill="#B8F03C">A</text>
+<line x1="624" y1="448" x2="1120" y2="448" stroke="#111111" stroke-opacity="0.15" stroke-width="1.5"/>
+<text x="626" y="478" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#111111">Works alone</text>
+<rect x="920" y="452" width="60" height="36" rx="18" fill="#111111"/>
+<text x="950" y="478" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="900" fill="#B8F03C">A-</text>
+<rect x="990" y="452" width="60" height="36" rx="18" fill="#111111"/>
+<text x="1020" y="478" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="900" fill="#FF7A50">D</text>
+<rect x="1060" y="452" width="60" height="36" rx="18" fill="#111111"/>
+<text x="1090" y="478" text-anchor="middle" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="900" fill="#FF5C5C">F</text>
+<text x="56" y="590" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="40" font-weight="900" letter-spacing="-1" fill="#FFFFFF">2,547</text>
+<text x="56" y="618" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" opacity="0.75">tasks graded</text>
+<text x="222.66666666666666" y="590" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="40" font-weight="900" letter-spacing="-1" fill="#FFFFFF">142</text>
+<text x="222.66666666666666" y="618" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" opacity="0.75">hours with agents</text>
+<text x="389.3333333333333" y="590" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="40" font-weight="900" letter-spacing="-1" fill="#FFFFFF">8</text>
+<text x="389.3333333333333" y="618" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" opacity="0.75">day streak</text>
+<rect x="600" y="548" width="544" height="88" rx="18" fill="#111111"/>
+<text x="624" y="580" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="800" letter-spacing="2" fill="#FFE14D">TO RAISE THE GRADE · CURSOR</text>
+<text x="624" y="614" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#FFFBF0">Give it the whole goal and a way to check its work</text>
+<text x="56" y="657" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" opacity="0.6">graded from my own logs, on my machine</text>
+</svg></div>
+<div class="share"><textarea id="cap" aria-label="Caption to post with the card">I graded my coding agents on my 2026 sessions instead of on benchmarks. Claude Code: A (&quot;Star Pupil&quot;), Codex: C (&quot;Fast Hands, Shaky Aim&quot;), Cursor: B (&quot;Waits for Orders&quot;). The biggest gap was &quot;works on its own&quot;.
+
+Made with npx agent-report-card. It reads your local logs and uploads nothing.</textarea><div class="btns"><button id="png">Download PNG</button><button class="alt" id="copy">Copy caption</button></div></div>
+
+<h2>Your agents</h2>
+<p class="lead">Each one graded on the same six subjects, against what a strong agent would score.</p>
+<div class="grid"><article class="panel agent">
+  <div class="agent-top"><div><h3>Claude Code</h3><p class="sub">mostly Opus 4.5</p></div><span class="nick">Star Pupil</span></div>
+  <div class="agent-mid"><span class="big g-A">A</span><blockquote>“Gets a lot done alone. A pleasure to work with.”</blockquote></div>
+  <p class="sub">1,494 tasks graded across 240 sessions</p>
+</article><article class="panel agent">
+  <div class="agent-top"><div><h3>Codex</h3><p class="sub">mostly GPT-5.1 Codex</p></div><span class="nick">Fast Hands, Shaky Aim</span></div>
+  <div class="agent-mid"><span class="big g-C">C</span><blockquote>“Rarely has to be stopped, but runs commands that fail.”</blockquote></div>
+  <p class="sub">630 tasks graded across 110 sessions</p>
+</article><article class="panel agent">
+  <div class="agent-top"><div><h3>Cursor</h3><p class="sub">mostly composer-1</p></div><span class="nick">Waits for Orders</span></div>
+  <div class="agent-mid"><span class="big g-B">B</span><blockquote>“Rarely fumbles a command, but waits to be told each step.”</blockquote></div>
+  <p class="sub">423 tasks graded across 70 sessions</p>
+</article></div>
+
+<h2>How to raise the grades</h2>
+<p class="lead">Each tip goes after a grade below A- and uses the numbers from your own logs.</p>
+<div class="grid"><article class="panel tip"><p class="lab">Claude Code · lifts <b class="pill g-B">B+</b></p><h3>List your exact build and test commands in CLAUDE.md</h3><p>5% of its tool calls failed. Most failures are guessed commands or missing setup. List the exact install, build, test and lint commands in CLAUDE.md, and fix broken local setup once rather than letting it retry.</p></article><article class="panel tip"><p class="lab">Codex · lifts <b class="pill g-D">D</b></p><h3>List your exact build and test commands in AGENTS.md</h3><p>11% of its tool calls failed. Most failures are guessed commands or missing setup. List the exact install, build, test and lint commands in AGENTS.md, and fix broken local setup once rather than letting it retry.</p></article><article class="panel tip"><p class="lab">Codex · lifts <b class="pill g-D">D</b></p><h3>Give it the whole goal and a way to check its work</h3><p>It took 5.7 steps per ask on average before handing back to you. Give it the whole goal plus a way to verify (a test, a script, a URL to check) and it can keep going without you.</p></article><article class="panel tip"><p class="lab">Cursor · lifts <b class="pill g-F">F</b></p><h3>Give it the whole goal and a way to check its work</h3><p>It took 3.8 steps per ask on average before handing back to you. Give it the whole goal plus a way to verify (a test, a script, a URL to check) and it can keep going without you.</p></article><article class="panel tip"><p class="lab">Cursor · lifts <b class="pill g-B">B-</b></p><h3>After two misses, start fresh with a clear brief</h3><p>After you corrected it, the next task also missed 19% of the time. Piling corrections onto a long session keeps the bad idea in context. After two misses, start a fresh session (a new chat) and restate the goal with what you learned.</p></article></div>
+
+<h2>Subject by subject</h2>
+<p class="lead">A longer bar is a better grade. A dash means the logs don't record it or there wasn't enough to judge.</p>
+<div class="panel"><div class="subjects"><div class="subject"><h4>Gets it right the first time</h4><div class="bar"><span class="who">Claude Code</span><span class="track"><i class="g-A" style="width:91%"></i></span><b>A</b><span class="val">86%</span></div><div class="bar"><span class="who">Codex</span><span class="track"><i class="g-B" style="width:70%"></i></span><b>B-</b><span class="val">78%</span></div><div class="bar"><span class="who">Cursor</span><span class="track"><i class="g-B" style="width:79%"></i></span><b>B+</b><span class="val">82%</span></div></div><div class="subject"><h4>Takes feedback well</h4><div class="bar"><span class="who">Claude Code</span><span class="track"><i class="g-A" style="width:100%"></i></span><b>A</b><span class="val">92%</span></div><div class="bar"><span class="who">Codex</span><span class="track"><i class="g-C" style="width:63%"></i></span><b>C+</b><span class="val">78%</span></div><div class="bar"><span class="who">Cursor</span><span class="track"><i class="g-B" style="width:70%"></i></span><b>B-</b><span class="val">81%</span></div></div><div class="subject"><h4>Tool calls that work</h4><div class="bar"><span class="who">Claude Code</span><span class="track"><i class="g-B" style="width:81%"></i></span><b>B+</b><span class="val">95%</span></div><div class="bar"><span class="who">Codex</span><span class="track"><i class="g-D" style="width:48%"></i></span><b>D</b><span class="val">89%</span></div><div class="bar"><span class="who">Cursor</span><span class="track"><i class="g-A" style="width:87%"></i></span><b>A-</b><span class="val">96%</span></div></div><div class="subject"><h4>Rarely needs stopping</h4><div class="bar"><span class="who">Claude Code</span><span class="track"><i class="g-A" style="width:89%"></i></span><b>A</b><span class="val">95%</span></div><div class="bar"><span class="who">Codex</span><span class="track"><i class="g-B" style="width:76%"></i></span><b>B</b><span class="val">92%</span></div><div class="bar"><span class="who">Cursor</span><span class="track"><i class="g-–" style="width:0%"></i></span><b>–</b><span class="val">not in logs</span></div></div><div class="subject"><h4>Rarely needs a no</h4><div class="bar"><span class="who">Claude Code</span><span class="track"><i class="g-A" style="width:100%"></i></span><b>A</b><span class="val">100%</span></div><div class="bar"><span class="who">Codex</span><span class="track"><i class="g-–" style="width:0%"></i></span><b>–</b><span class="val">not in logs</span></div><div class="bar"><span class="who">Cursor</span><span class="track"><i class="g-A" style="width:98%"></i></span><b>A</b><span class="val">99%</span></div></div><div class="subject"><h4>Works on its own</h4><div class="bar"><span class="who">Claude Code</span><span class="track"><i class="g-A" style="width:84%"></i></span><b>A-</b><span class="val">8.7 steps/ask</span></div><div class="bar"><span class="who">Codex</span><span class="track"><i class="g-D" style="width:50%"></i></span><b>D</b><span class="val">5.7 steps/ask</span></div><div class="bar"><span class="who">Cursor</span><span class="track"><i class="g-F" style="width:27%"></i></span><b>F</b><span class="val">3.8 steps/ask</span></div></div></div>
+<details><summary>How a grade is worked out</summary><p class="small" style="opacity:1">A task is one thing you asked for. It counts as a miss when your next message corrects the agent ("no", "that broke the build", "revert that"), when you stop it midway, or when you turn down one of its steps. Each rate is placed between a weak score (40) and full marks (100): A from 93, A- from 90, B+ from 87, B from 83, and so on down to F below 65. An asterisk marks a grade from a small sample, and with fewer than three graded subjects the overall grade reads Incomplete.</p></details></div>
+
+<h2>When you code</h2>
+<p class="lead">You ask the most around 12 pm. Your busiest day was 2026-09-02, with 44 asks.</p>
+<div class="panel"><div class="hours" role="img" aria-label="Asks by hour of day"><div class="hr" title="12a: 0 asks"><i style="height:2%"></i><span>12a</span></div><div class="hr" title="1a: 0 asks"><i style="height:2%"></i></div><div class="hr" title="2a: 0 asks"><i style="height:2%"></i></div><div class="hr" title="3a: 0 asks"><i style="height:2%"></i><span>3a</span></div><div class="hr" title="4a: 0 asks"><i style="height:2%"></i></div><div class="hr" title="5a: 0 asks"><i style="height:2%"></i></div><div class="hr" title="6a: 0 asks"><i style="height:2%"></i><span>6a</span></div><div class="hr" title="7a: 0 asks"><i style="height:2%"></i></div><div class="hr" title="8a: 155 asks"><i style="height:60%"></i></div><div class="hr" title="9a: 192 asks"><i style="height:74%"></i><span>9a</span></div><div class="hr" title="10a: 123 asks"><i style="height:47%"></i></div><div class="hr" title="11a: 199 asks"><i style="height:77%"></i></div><div class="hr peak" title="12p: 260 asks"><i style="height:100%"></i><span>12p</span></div><div class="hr" title="1p: 212 asks"><i style="height:82%"></i></div><div class="hr" title="2p: 201 asks"><i style="height:77%"></i></div><div class="hr" title="3p: 180 asks"><i style="height:69%"></i><span>3p</span></div><div class="hr" title="4p: 168 asks"><i style="height:65%"></i></div><div class="hr" title="5p: 204 asks"><i style="height:78%"></i></div><div class="hr" title="6p: 201 asks"><i style="height:77%"></i><span>6p</span></div><div class="hr" title="7p: 139 asks"><i style="height:53%"></i></div><div class="hr" title="8p: 165 asks"><i style="height:63%"></i></div><div class="hr" title="9p: 105 asks"><i style="height:40%"></i><span>9p</span></div><div class="hr" title="10p: 43 asks"><i style="height:17%"></i></div><div class="hr" title="11p: 0 asks"><i style="height:2%"></i></div></div></div>
+
+<h2>The rest of your year</h2>
+<div class="facts"><div class="fact"><b>420</b><span>sessions</span></div><div class="fact"><b>2,547</b><span>asks</span></div><div class="fact"><b>223</b><span>active days</span></div><div class="fact"><b>8</b><span>day streak</span></div><div class="fact"><b>142</b><span>hours with agents</span></div><div class="fact"><b>14%</b><span>of asks said please or thanks</span></div></div>
+<div class="grid">
+<div class="panel"><h3 style="margin:0 0 8px">Tokens by model</h3><div class="bar"><span class="who">Opus 4.5</span><span class="track"><i style="width:100%;background:#FFE14D"></i></span><b>516M</b></div><div class="bar"><span class="who">Sonnet 4.5</span><span class="track"><i style="width:44%;background:#FFE14D"></i></span><b>225M</b></div><div class="bar"><span class="who">GPT-5.1 Codex</span><span class="track"><i style="width:13%;background:#FFE14D"></i></span><b>66M</b></div><div class="bar"><span class="who">GPT-5.1 Codex Mini</span><span class="track"><i style="width:5%;background:#FFE14D"></i></span><b>24M</b></div><div class="bar"><span class="who">composer-1</span><span class="track"><i style="width:4%;background:#FFE14D"></i></span><b>19M</b></div><div class="bar"><span class="who">claude-4.5-sonnet</span><span class="track"><i style="width:3%;background:#FFE14D"></i></span><b>9.5M</b></div><p class="sub">860M tokens in all, cache reads included.</p></div>
+<div class="panel"><h3 style="margin:0 0 8px">Most edited file</h3><p style="font-size:24px;font-weight:800;margin:0;overflow-wrap:anywhere">sync.py</p><p class="sub">1,068 edits. Only the file name is shown, never its folder. It stays on this page and off the card.</p></div>
+</div>
+
+<p class="small" style="margin-top:36px">Made on your computer from your own logs. Nothing was uploaded. The card shows grades and totals only, never your prompts or project names.</p>
+</main>
+<script>
+{
+document.getElementById('copy').onclick = async () => { const t = document.getElementById('cap'); t.select(); try { await navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand('copy'); } };
+document.getElementById('png').onclick = () => {
+  const svg = document.querySelector('#card svg');
+  const xml = new XMLSerializer().serializeToString(svg);
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = 2400; c.height = 1350;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'agent-report-card.png'; a.click(); }, 'image/png');
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+};
+}
+</script></body></html>

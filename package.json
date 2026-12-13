@@ -1,0 +1,45 @@
+{
+  "name": "agent-report-card",
+  "version": "0.1.0",
+  "description": "Grade your coding agents (Claude Code, Codex, Cursor) from your own local logs and get a shareable report card.",
+  "type": "module",
+  "bin": {
+    "agent-report-card": "bin/cli.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "claude-code",
+    "codex",
+    "cursor",
+    "wrapped",
+    "year-in-review",
+    "coding-agents",
+    "evals"
+  ],
+  "license": "MIT",
+  "author": "prashantagarwal",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prashantagarwal/agent-report-card.git"
+  },
+  "homepage": "https://github.com/prashantagarwal/agent-report-card#readme",
+  "bugs": {
+    "url": "https://github.com/prashantagarwal/agent-report-card/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

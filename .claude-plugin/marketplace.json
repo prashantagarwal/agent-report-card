@@ -1,0 +1,11 @@
+{
+  "name": "agent-report-card",
+  "owner": { "name": "prashantagarwal" },
+  "plugins": [
+    {
+      "name": "agent-report-card",
+      "source": "./",
+      "description": "Grade your coding agents from your own local logs and get a shareable report card."
+    }
+  ]
+}
